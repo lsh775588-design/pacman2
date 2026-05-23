@@ -86,7 +86,15 @@ class ValueIterationAgent(ValueEstimationAgent):
           value function stored in self.values.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        q_value = 0
+
+        for next_state, prob in self.mdp.getTransitionStatesAndProbs(state, action) :
+            reward = self.mdp.getReward(state, action, next_state)
+            q_value += prob * (reward + self.discount * self.values[next_state])
+        
+        return q_value
+
+        #util.raiseNotDefined()
 
     def computeActionFromValues(self, state):
         """
@@ -98,8 +106,23 @@ class ValueIterationAgent(ValueEstimationAgent):
           terminal state, you should return None.
         """
         "*** YOUR CODE HERE ***"
-        util.raiseNotDefined()
+        actions = self.mdp.getPossibleActions(state)
 
+        if len(actions) == 0 :
+            return None
+        
+        max_q_value = -float('inf')
+        best_action = None
+
+        for action in actions :
+            now_q_value = self.computeQValueFromValues(state, action)
+
+            if now_q_value > max_q_value :
+                max_q_value = now_q_value
+                best_action = action
+
+        return best_action
+    
     def getPolicy(self, state):
         return self.computeActionFromValues(state)
 
